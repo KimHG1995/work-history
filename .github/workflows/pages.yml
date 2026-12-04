@@ -110,6 +110,8 @@ jobs:
 
   deploy:
     needs: [build, build_github]
+    outputs:
+      deployed: ${{ steps.deployment.outcome == 'success' }}
     if: github.event_name == 'push' && needs.build.outputs.site == 'true' && needs.build_github.result == 'success'
     concurrency:
       group: github-pages
@@ -172,6 +174,8 @@ jobs:
 
   deploy_cloudflare:
     needs: build
+    outputs:
+      deployed: ${{ steps.upload.outputs.deployed }}
     if: needs.build.outputs.site == 'true' && needs.build.outputs.target == 'pages'
     concurrency:
       group: cloudflare-pages
@@ -211,3 +215,11 @@ jobs:
       - name: 공개 페이지와 정적 파일 확인 (배포와 별도 결과)
         if: steps.upload.outputs.deployed == 'true'
         run: node scripts/verify-public-site.mjs "$RUNNER_TEMP/pages-upload/deployment.json" "$RUNNER_TEMP/pages-upload/dist"
+
+  sync_chat:
+    needs: [deploy, deploy_cloudflare]
+    if: github.event_name == 'push' && needs.deploy.outputs.deployed == 'true' && needs.deploy_cloudflare.outputs.deployed == 'true'
+    uses: ./.github/workflows/chat-deploy.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ORCAROUTER_API_KEY: ${{ secrets.ORCAROUTER_API_KEY }}

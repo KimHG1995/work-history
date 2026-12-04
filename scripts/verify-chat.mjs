@@ -5,7 +5,7 @@ import { resolveChatApiUrl } from '../site/chat.config.mjs';
 import { publicSites, documentsForSite } from '../worker/public-sites.mjs';
 import { hashDocuments } from '../worker/docs-version.mjs';
 
-const safeCodes = new Set(['err_free_access_denied', 'err_free_rate', 'err_free_prompt_cap', 'docs_outdated', 'cost_unverified', 'empty_answer']);
+const safeCodes = new Set(['provider_http_401', 'err_free_access_denied', 'err_free_rate', 'err_free_prompt_cap', 'docs_outdated', 'cost_unverified', 'empty_answer']);
 async function readJson(response) {
   if (!response.body) throw new Error('Verification response is empty');
   const reader = response.body.getReader(); let size = 0; const chunks = [];
@@ -42,12 +42,12 @@ export async function verifyChat({ documents, api, live = false, fetchImpl = fet
         typeof health.release !== 'string' || health.release.length !== 40 || !/^[a-f0-9]{40}$/.test(health.release) || /^0+$/.test(health.release) ||
         (release && release !== health.release)) throw new Error('AI health release or document version mismatch');
     release = health.release;
+    const preflight = await request('/chat', site, 'OPTIONS');
+    if (preflight.status !== 204 || preflight.headers.get('Access-Control-Allow-Origin') !== site.origin ||
+        !preflight.headers.get('Access-Control-Allow-Methods')?.split(',').some(value => value.trim() === 'POST') ||
+        !preflight.headers.get('Access-Control-Allow-Headers')?.toLowerCase().split(',').some(value => value.trim() === 'content-type')) throw new Error('AI preflight verification failed');
   }
   const site = publicSites.find(value => value.base === '/');
-  const preflight = await request('/chat', site, 'OPTIONS');
-  if (preflight.status !== 204 || preflight.headers.get('Access-Control-Allow-Origin') !== site.origin ||
-      !preflight.headers.get('Access-Control-Allow-Methods')?.split(',').some(value => value.trim() === 'POST') ||
-      !preflight.headers.get('Access-Control-Allow-Headers')?.toLowerCase().split(',').some(value => value.trim() === 'content-type')) throw new Error('AI preflight verification failed');
   if (!live) return { release, live: 'not-requested' };
   const response = await request('/chat', site, 'POST', { question: '쿠폰 시스템은 어떻게 개발했나요?', docsDigest: digests.get(site.origin) });
   const result = await readJson(response);

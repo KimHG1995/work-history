@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { publicSites, documentsForSite } from '../worker/public-sites.mjs';
 import { hashDocuments } from '../worker/docs-version.mjs';
+import { needsChatDeploy } from '../scripts/check-chat-sync.mjs';
 async function load(file) {
   assert.ok(existsSync(new URL(`../scripts/${file}.mjs`, import.meta.url)), `${file} implementation is missing`);
   return import(`../scripts/${file}.mjs`);
@@ -26,6 +27,32 @@ function transport(calls, chat) {
     return chat();
   };
 }
+
+test('sync compares both published indexes and origin-specific Worker hashes without calling the model', async () => {
+  for (const outdated of [null, ...publicSites]) {
+    const checked = [];
+    const deploy = await needsChatDeploy({ documents, api, pause: async () => {}, fetchImpl: async (url, init) => {
+      if (url === api + '/health') {
+        const site = publicSites.find(item => item.origin === init.headers.Origin);
+        checked.push(site);
+        return health(site, site === outdated ? { docsDigest: '0'.repeat(64) } : {});
+      }
+      const site = publicSites.find(item => url.split('?')[0] === item.origin + item.base + 'chat-docs.json');
+      assert.ok(site);
+      return Response.json(documentsForSite(documents, site));
+    } });
+    assert.equal(deploy, Boolean(outdated));
+    assert.deepEqual(checked, publicSites);
+  }
+});
+
+test('sync stops if the other site is stale, even when the first Worker hash differs', async () => {
+  await assert.rejects(needsChatDeploy({ documents, api, pause: async () => {}, fetchImpl: async url => {
+    if (url === api + '/health') return health(publicSites[0], { docsDigest: '0'.repeat(64) });
+    return Response.json(url.startsWith(pages.origin) ? [] : documents);
+  } }), /Published content mismatch/);
+  assert.equal(await needsChatDeploy({ documents, api: 'off', fetchImpl: assert.fail }), false);
+});
 test('normal Pages token defaults to the verified existing Secret and never chooses arbitrary secrets', async () => {
   const { resolvePagesToken } = await load('pages-token');
   for (const input of [undefined, '']) assert.equal(resolvePagesToken(input), 'CLOUDFLARE_API_TOKEN');
@@ -36,7 +63,8 @@ test('health-only verification performs no model request and needs no deployment
   const { verifyChat } = await load('verify-chat'); const calls = [];
   const result = await verifyChat({ documents, api, fetchImpl: transport(calls, () => { throw Error('unexpected model call'); }) });
   assert.equal(result.live, 'not-requested'); assert.equal(result.release, release);
-  assert.deepEqual(calls.map(([,v]) => v.method), ['GET', 'GET', 'OPTIONS']);
+  assert.deepEqual(calls.map(([,v]) => v.method), ['GET', 'OPTIONS', 'GET', 'OPTIONS']);
+  assert.deepEqual(calls.filter(([,v]) => v.method === 'OPTIONS').map(([,v]) => v.headers.Origin), publicSites.map(site => site.origin));
   assert.ok(calls.every(([,v]) => v.redirect === 'error' && !('Authorization' in v.headers)));
 });
 test('explicit live verification sends one request and accepts only cost-zero answers with known Pages sources', async () => {

@@ -78,7 +78,7 @@ WORK_HISTORY_ADS_CMP_CONFIRMED=true
 
 중단할 때는 `WORK_HISTORY_ADS_MODE=verify`, `WORK_HISTORY_ADS_CSP_MODE=strict`, `WORK_HISTORY_ADS_CMP_CONFIRMED=false`로 바꾸고 슬롯 변수를 비운 뒤 새로 배포합니다.
 
-Cloudflare 자체 빌드, PR 미리보기 배포, Pages Functions와 광고용 Worker는 추가하지 않습니다. 기존 AI Worker는 별도 [수동 배포와 연결 확인](chat-connection.md)으로 관리합니다. [진행 체크리스트](progress.md)에서 코드 준비와 실제 실행 결과를 구분합니다.
+Cloudflare 자체 빌드, PR 미리보기 배포, Pages Functions와 광고용 Worker는 추가하지 않습니다. 기존 AI Worker는 [문서 자동 동기화와 수동 배포](chat-connection.md)로 관리합니다. [진행 체크리스트](progress.md)에서 코드 준비와 실제 실행 결과를 구분합니다.
 
 ## 근거
 

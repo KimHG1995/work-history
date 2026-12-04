@@ -1,5 +1,7 @@
 # 변경 범위별 검증과 배포
 
+현재 AI 배포 절차는 [Worker 연결 안내](chat-connection.md)를 따릅니다. 두 사이트를 배포하면 공개 색인을 비교하고 문서 버전이 다를 때 Worker를 자동으로 갱신합니다. 아래 내용은 최초 도입 당시의 기준입니다.
+
 작성일: 2026-09-28
 
 이 문서는 PR #12에 추가한 CI 분리 구현의 기준입니다. 병합과 운영 배포는 별도입니다. 기존 [도입 명세](superpowers/specs/2026-09-28-static-adsense-minimal-cloudflare-design.md)와 [실행 계획](superpowers/plans/2026-09-28-static-adsense-minimal-cloudflare.md)은 최초 문서 단계의 전체 광고 도입 계획입니다. 두 문서의 문서 전용 PR, 전체 미착수 표시는 그 당시 상태입니다. 후속 CI 구현 범위와 변경된 결정은 이 문서를 우선하며, 실행 결과는 PR의 검증 기록에서 확인합니다.

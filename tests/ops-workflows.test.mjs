@@ -20,7 +20,7 @@ test('Pages upload is followed by a separate credential-free public check only w
   assert.match(text, /id: token\n[\s\S]*scripts\/pages-token\.mjs/);
   assert.match(text, /secrets\[steps\.token\.outputs\.name\]/);
   assert.match(text, /if: steps\.upload\.outputs\.deployed == 'true'/);
-  const check = text.split('name: 공개 페이지와 정적 파일 확인')[1];
+  const check = text.split('name: 공개 페이지와 정적 파일 확인')[1].split('\n  sync_chat:')[0];
   assert.match(check, /scripts\/verify-public-site\.mjs/);
   assert.doesNotMatch(check, /secrets|continue-on-error/);
   assert.match(read('scripts/deploy-site.mjs'), /GITHUB_OUTPUT, `deployed=\$\{result\.deployed\}/);
