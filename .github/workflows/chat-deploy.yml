@@ -1,6 +1,12 @@
-name: AI Worker 수동 배포
+name: AI Worker 배포
 
 on:
+  workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      ORCAROUTER_API_KEY:
+        required: true
   workflow_dispatch:
     inputs:
       confirm:
@@ -21,22 +27,39 @@ env:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main' && inputs.confirm
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run docs:prepare
-      - run: npm test
-      - run: npm run test:worker
-      - name: 승인한 Worker 배포와 health 확인
+      - name: 두 사이트의 공개 색인과 Worker 문서 버전 비교
+        id: sync
+        if: github.event_name == 'push'
+        run: |
+          node scripts/prepare-chat.mjs
+          node scripts/check-chat-sync.mjs
+        env:
+          VITE_CHAT_API_URL: ${{ vars.VITE_CHAT_API_URL }}
+      - name: Worker 배포 전 검증
+        if: inputs.confirm || steps.sync.outputs.deploy == 'true'
+        run: |
+          npm ci
+          npm run docs:prepare
+          npm test
+          npm run test:worker
+      - name: 오래된 Worker 배포 방지
+        id: freshness
+        if: inputs.confirm || steps.sync.outputs.deploy == 'true'
+        run: node scripts/check-deploy.mjs --worker
+      - name: Worker 배포와 두 사이트의 문서 버전 확인
+        if: steps.freshness.outputs.deploy == 'true'
         run: npm run chat:deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

@@ -23,14 +23,17 @@ async function bodyBytes(response) {
 
 /** GET only, bounded propagation checks after deployment; does not execute analytics or ad scripts. */
 export async function verifyPublishedFiles({ origin, files, fetchImpl = fetch, pause = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
-  if (!publicSites.some(site => site.base === '/' && site.origin === origin) || !Array.isArray(files) || !files.length || files.length > 10 ||
+  const site = publicSites.find(site => site.origin === origin);
+  if (!site || !Array.isArray(files) || !files.length || files.length > 10 ||
+      (site.base !== '/' && files.some(file => file?.route !== site.base + 'chat-docs.json')) ||
       files.some(file => !safePath(file?.route) || !Buffer.isBuffer(file.bytes))) throw new Error('Invalid public verification inputs');
   const propagationDelays = [1000, 2000, 4000, 8000, 15000];
   for (const file of files) {
     const expected = hash(file.bytes); let matched = false;
+    const url = origin + file.route;
     for (let attempt = 0; attempt <= propagationDelays.length; attempt++) {
       try {
-        const response = await fetchImpl(origin + file.route, { method: 'GET', redirect: 'error', cache: 'no-store',
+        const response = await fetchImpl(site.base === '/' ? url : `${url}?v=${expected}&attempt=${attempt}`, { method: 'GET', redirect: 'error', cache: 'no-store',
           signal: AbortSignal.timeout(10000), headers: { 'Cache-Control': 'no-cache' } });
         if (response.status === 200 && hash(await bodyBytes(response)) === expected) { matched = true; break; }
         await response.body?.cancel().catch(() => {});

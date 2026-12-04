@@ -31,7 +31,7 @@ export function classifyChanges(paths) {
       set('unit', 'worker', 'workerTest');
     } else if (file === 'scripts/prepare-chat.mjs' || file === 'scripts/prepare-site.mjs' || file === 'scripts/site-config.mjs') {
       set('docsCheck', 'site', 'build', 'unit', 'worker', 'workerTest');
-    } else if (['scripts/bootstrap-pages.mjs', '.github/workflows/pages-bootstrap.yml', 'scripts/verify-chat.mjs', '.github/workflows/chat-verify.yml'].includes(file)) {
+    } else if (['scripts/bootstrap-pages.mjs', '.github/workflows/pages-bootstrap.yml', 'scripts/verify-chat.mjs', 'scripts/check-chat-sync.mjs', '.github/workflows/chat-verify.yml'].includes(file)) {
       set('unit');
     } else if (file === 'scripts/verify-public-site.mjs') {
       set('site', 'build', 'unit');
@@ -100,8 +100,10 @@ export function inspectChanges({ cwd = process.cwd(), eventName, event }) {
 }
 
 /** Permit docs-only newer commits, but never overtake newer production inputs. */
-export function mayDeploy(pathsSinceBuild) {
-  return Array.isArray(pathsSinceBuild) && !classifyChanges(pathsSinceBuild).site;
+export function mayDeploy(pathsSinceBuild, worker = false) {
+  if (!Array.isArray(pathsSinceBuild)) return false;
+  const changes = classifyChanges(pathsSinceBuild);
+  return !changes.site && !(worker && changes.worker);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
@@ -112,7 +114,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   if (!destination) throw new Error('Usage: node scripts/ci-changes.mjs <manifest.json>');
   writeFileSync(destination, JSON.stringify(result));
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, keys.map(key => `${key}=${result[key]}\n`).join(''));
-  const summary = `## 변경 영향\n\n${keys.map(key => `- ${key}: ${result[key]}`).join('\n')}\n\n변경 파일 ${result.paths.length}개, 안전한 전체 검사 전환: ${result.fallback}\n${result.worker ? '\nAI 원본 변경: Worker 배포는 별도 수동 실행입니다.\n' : ''}`;
+  const summary = `## 변경 영향\n\n${keys.map(key => `- ${key}: ${result[key]}`).join('\n')}\n\n변경 파일 ${result.paths.length}개, 안전한 전체 검사 전환: ${result.fallback}\n${result.worker ? '\n두 사이트 배포 후 문서 버전이 다르면 Worker를 자동 갱신합니다. Worker 코드만 변경한 경우 수동 배포합니다.\n' : ''}`;
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   console.log(JSON.stringify(Object.fromEntries([...keys, 'fallback'].map(key => [key, result[key]]))));
 }

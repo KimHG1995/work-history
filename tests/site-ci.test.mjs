@@ -169,6 +169,9 @@ test('checks stop on failure and never execute cloud deployment', () => {
 test('newer docs-only changes do not discard a valid site deployment', () => {
   assert.equal(mayDeploy(['docs/guide.md', 'AGENTS.md']), true);
   assert.equal(mayDeploy([]), true);
+  assert.equal(mayDeploy(['worker/index.mjs']), true);
+  assert.equal(mayDeploy(['worker/index.mjs'], true), false);
+  assert.equal(mayDeploy(['docs/guide.md'], true), true);
   for (const paths of [['site/new.css'], ['projects/demo/task.md'], ['.github/workflows/pages.yml'], null]) assert.equal(mayDeploy(paths), false);
 });
 

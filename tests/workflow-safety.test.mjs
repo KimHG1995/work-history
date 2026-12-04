@@ -27,9 +27,20 @@ test('site pipeline gates deployment and isolates concurrency from classificatio
   assert.match(text, /steps\.freshness\.outputs\.deploy == 'true'/);
 });
 
-test('Worker deployment is manual and main-only without live model requests', () => {
+test('Worker sync follows both successful uploads and shares the manual main deployment queue', () => {
+  const pages = read('.github/workflows/pages.yml');
+  const sync = pages.split('\n  sync_chat:\n')[1];
+  assert.match(sync, /needs: \[deploy, deploy_cloudflare\]/);
+  assert.match(sync, /github.event_name == 'push'.*needs.deploy.outputs.deployed == 'true'.*needs.deploy_cloudflare.outputs.deployed == 'true'/);
+  assert.match(sync, /uses: .\/.github\/workflows\/chat-deploy.yml/);
+  assert.doesNotMatch(sync, /secrets: inherit/);
   const text = read('.github/workflows/chat-deploy.yml');
   assert.match(text, /workflow_dispatch:/);
+  assert.match(text, /workflow_call:/);
+  assert.match(text, /group: chat-production/);
+  assert.match(text, /scripts\/check-chat-sync.mjs/);
+  assert.match(text, /scripts\/check-deploy.mjs --worker/);
+  assert.match(text, /if: steps.freshness.outputs.deploy == 'true'\n +run: npm run chat:deploy/);
   assert.doesNotMatch(text, /\n  (?:push|pull_request|schedule|workflow_run):/);
   assert.match(text, /inputs\.confirm/);
   assert.match(text, /refs\/heads\/main/);

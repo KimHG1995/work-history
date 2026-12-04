@@ -39,7 +39,7 @@ test('main site changes build and deploy both Cloudflare Pages and GitHub Pages'
 test('Cloudflare credentials exist only on the Pages upload step, never GitHub build or deploy', () => {
   const text = read('.github/workflows/pages.yml');
   assert.doesNotMatch(job(text, 'build') + job(text, 'build_github') + job(text, 'deploy'), /secrets[.\[]/);
-  assert.equal((text.match(/secrets[.\[]/g) || []).length, 1);
+  assert.equal((job(text, 'deploy_cloudflare').match(/secrets[.\[]/g) || []).length, 1);
   const cloud = job(text, 'deploy_cloudflare');
   assert.match(cloud, /npm ci --ignore-scripts/);
   assert.match(cloud, /scripts\/deploy-site\.mjs --upload/);
