@@ -19,7 +19,7 @@ const projectGroups = new Map(groups.map(group => [group.name, {
   ]
 }]));
 const groupedNames = new Set(['public-education', 'education-services', 'platform-operations', 'hr-saas', 'loglens', 'papertrail', 'netbox-cloud-inventory', 'ai-development-setup']);
-const profile = { text: '개발자 소개', link: '/profile' };
+const profile = { text: '자기소개', link: '/profile' };
 const sidebar = [
   projectGroups.get('public-education'),
   projectGroups.get('education-services'),
@@ -34,8 +34,8 @@ const sidebar = [
 
 export default defineConfig({
   lang: 'ko-KR',
-  title: '개발과 작업 기록',
-  description: '문제를 발견하고 설계, 개발, 운영으로 이어간 기록',
+  title: '백엔드 개발 포트폴리오',
+  description: '구인구직 플랫폼과 교육 서비스의 백엔드 개발 경력, 프로젝트별 역할과 성과',
   base: site.base,
   sitemap: {
     hostname: site.origin + site.base,
@@ -80,29 +80,29 @@ export default defineConfig({
     `]
   ],
   themeConfig: {
-    siteTitle: '개발과 작업 기록',
+    siteTitle: '백엔드 개발 포트폴리오',
     nav: [
-      { text: '근무 기록', link: '/' },
+      { text: '경력기술서', link: '/' },
       profile,
-      { text: '전체 작업', link: '/projects/' },
-      { text: '기간별 기록', link: '/timeline' },
+      { text: '프로젝트 목록', link: '/projects/' },
+      { text: '경력 연표', link: '/timeline' },
       { text: '사이트 안내', items: [{ text: '사이트 소개', link: '/about' }, { text: '개인정보 안내', link: '/privacy' }] }
     ],
-    sidebar: [{ text: '기록 살펴보기', items: [
-      { text: '근무 기록', link: '/' },
+    sidebar: [{ text: '경력과 프로젝트', items: [
+      { text: '경력기술서', link: '/' },
       profile,
-      { text: '전체 작업 목록', link: '/projects/' },
-      { text: '기간별 기록', link: '/timeline' }
+      { text: '프로젝트 목록', link: '/projects/' },
+      { text: '경력 연표', link: '/timeline' }
     ] }, ...sidebar],
     outline: { level: [2, 3], label: '이 페이지에서' },
     search: { provider: 'local', options: { locales: { root: { translations: { button: { buttonText: '검색', buttonAriaLabel: '문서 검색' }, modal: { noResultsText: '검색 결과가 없습니다.', resetButtonTitle: '검색어 지우기', footer: { selectText: '선택', navigateText: '이동', closeText: '닫기' } } } } } } },
-    docFooter: { prev: '이전 작업', next: '다음 작업' },
-    sidebarMenuLabel: '작업 목록',
+    docFooter: { prev: '이전 문서', next: '다음 문서' },
+    sidebarMenuLabel: '목차',
     returnToTopLabel: '맨 위로',
     darkModeSwitchLabel: '화면 테마',
     lightModeSwitchTitle: '밝은 화면',
     darkModeSwitchTitle: '어두운 화면',
-    footer: { message: '문제에서 시작해 운영까지 이어간 개발 기록' }
+    footer: { message: '백엔드 개발과 서비스 운영 경험을 정리했습니다.' }
   },
   markdown: {
     config(md) {

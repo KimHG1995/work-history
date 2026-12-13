@@ -87,5 +87,5 @@ export function selectContext(question,docs,now=new Date()) {
  const duration=m=>`${m}개월 (약 ${Math.floor(m/12)}년 ${m%12}개월, ${m>0?Math.floor(m/12)+1:0}년 차)`;
  const calculation=`문서의 근무 기간을 월 차이로 계산한 참고값: 인턴 포함 ${duration(months)}, 인턴 제외 ${duration(regular)}. 기본 답변은 인턴 제외 기준의 기간과 연차를 함께 제시. 연차는 누적 근무 개월을 12로 나눈 몫에 1을 더한 기준이며 회사별 산정과 다를 수 있음. 같은 기간은 중복 합산하지 않음. 정확한 입퇴사 일자는 없어 대략적인 기간으로 설명할 것. 현재 재직 중인 기간은 ${asOf} 기준으로 계산함. 종료된 근무 이후의 기간과 사이드 프로젝트 기간은 추가 합산하지 말 것.`;
  const text=[calculation,...summaries.map(s=>s.slice(0,Math.floor(1350/employment.length))),`작업 목록: ${catalog}`].join('\n\n').slice(0,2000);
- return [{title:'근무 기록과 경력 요약',url:employment[0].url,text}];
+ return [{title:'경력기술서',url:employment[0].url,text}];
 }

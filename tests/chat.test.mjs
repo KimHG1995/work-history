@@ -60,9 +60,9 @@ test('settlement lookup requires USD zero, only retries unsettled 404, never gen
 test('natural career questions include every employment period and keep context bounded',async()=>{
  const {selectContext}=await import('../worker/search.mjs');
  const docs=[
-  {title:'근무 기록',url:'/work-history/',text:'회사 설명 교육 기업\n근무 기간 2024-01 ~ 2025-10\n역할 백엔드'},
-  {title:'근무 기록',url:'/work-history/',text:'회사 설명 플랫폼\n근무 기간 2021-07 ~ 2024-01\n역할 백엔드'},
-  {title:'근무 기록',url:'/work-history/',text:'회사 설명 TTS\n근무 기간 2020-12 ~ 2021-06 (6개월)\n역할 인턴'},
+  {title:'경력기술서',url:'/work-history/',text:'회사 설명 교육 기업\n근무 기간 2024-01 ~ 2025-10\n역할 백엔드'},
+  {title:'경력기술서',url:'/work-history/',text:'회사 설명 플랫폼\n근무 기간 2021-07 ~ 2024-01\n역할 백엔드'},
+  {title:'경력기술서',url:'/work-history/',text:'회사 설명 TTS\n근무 기간 2020-12 ~ 2021-06 (6개월)\n역할 인턴'},
   {title:'쿠폰 이벤트',url:'/work-history/projects/coupon',text:'구매 이력으로 쿠폰을 발행했다.'}
  ];
  for(const question of ['총 경력이 궁금해','몇 년 일했어?','어떤 개발자인지 소개해 줘','잘하는 게 뭐야?']){
@@ -76,9 +76,9 @@ test('natural career questions include every employment period and keep context 
 test('career overview counts ongoing employment to the supplied month without counting side work',async()=>{
  const {selectContext}=await import('../worker/search.mjs');
  const docs=[
-  {title:'근무 기록',url:'/work-history/',text:'회사 설명 공공 교육 서비스\n근무 기간 2025-11 ~ 현재\n역할 백엔드'},
-  {title:'근무 기록',url:'/work-history/',text:'회사 설명 교육 기업\n근무 기간 2024-01 ~ 2025-10\n역할 백엔드'},
-  {title:'근무 기록',url:'/work-history/',text:'사이드 프로젝트\n2025-09 ~ 2025-11'}
+  {title:'경력기술서',url:'/work-history/',text:'회사 설명 공공 교육 서비스\n근무 기간 2025-11 ~ 현재\n역할 백엔드'},
+  {title:'경력기술서',url:'/work-history/',text:'회사 설명 교육 기업\n근무 기간 2024-01 ~ 2025-10\n역할 백엔드'},
+  {title:'경력기술서',url:'/work-history/',text:'사이드 프로젝트\n2025-09 ~ 2025-11'}
  ];
  const context=selectContext('총 경력이 궁금해',docs,new Date('2026-09-17T00:00:00Z'));
  assert.ok(context[0].text.includes('인턴 포함 31개월'));
@@ -110,6 +110,7 @@ test('profile questions use the introduction on both sites while career and proj
     for (const question of ['자기소개 해주세요', '어떤 개발자인가요?', '개발 가치관이 궁금해', '이 개발자의 강점은?', '앞으로 어떤 개발자가 되고 싶나요?']) {
       const [profile] = selectContext(question, index);
       assert.equal(profile.url, site.base + 'profile', question);
+      assert.equal(profile.title, '자기소개');
       assert.match(profile.text, /알림톡/);
       assert.match(profile.text, /분산 시스템/);
       assert.ok(profile.text.length <= 2000);
@@ -129,12 +130,12 @@ test('career duration and year-of-career handle casual questions and month bound
  const docs=JSON.parse(await readFile(new URL('../worker/generated/docs.json',import.meta.url),'utf8'));
  for(const question of ['경력 알려줘','몇년차야?','연차가 어떻게 돼?','백엔드 경력 얼마나 됐어?','개발한 지 얼마나 됐어?']){
   const context=selectContext(question,docs,new Date('2026-09-18T00:00:00Z'));
-  assert.equal(context[0].title,'근무 기록과 경력 요약');
+  assert.equal(context[0].title,'경력기술서');
   assert.match(context[0].text,/인턴 제외 61개월.*5년 1개월.*6년 차/);
   assert.match(context[0].text,/인턴 포함 67개월.*5년 7개월.*6년 차/);
   assert.ok(context[0].text.length<=2000);
  }
- const sample=[{title:'근무 기록',url:'/work-history/',text:'근무 기간 2025-09 ~ 현재\n역할 백엔드'}];
+ const sample=[{title:'경력기술서',url:'/work-history/',text:'근무 기간 2025-09 ~ 현재\n역할 백엔드'}];
  assert.match(selectContext('몇 년 차?',sample,new Date('2026-08-31T14:00:00Z'))[0].text,/11개월.*0년 11개월.*1년 차/);
  assert.match(selectContext('몇 년 차?',sample,new Date('2026-08-31T15:00:00Z'))[0].text,/12개월.*1년 0개월.*2년 차/);
  assert.ok(selectContext('쿠폰 프로젝트 경력',docs)[0].url.endsWith('promotion'));
