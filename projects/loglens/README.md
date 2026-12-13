@@ -1,8 +1,9 @@
-# loglens API 로그 분석 백엔드
+# loglens API 로그 분석
 
-[전체 작업 목록](../README.md)으로 돌아갑니다.
+[프로젝트 목록](../README.md)으로 돌아갑니다.
 
-API 요청 로그를 수집하고 ClickHouse에서 미리 집계해 트래픽, 응답시간과 에러 현황을 빠르게 조회하는 백엔드 사이드 프로젝트입니다.
+API 로그를 저장할 때 ClickHouse에서 요청 수, 응답 시간, 오류 건수를 미리 집계합니다.
+운영자는 원본 로그 전체를 다시 읽지 않고 집계 결과를 조회할 수 있습니다.
 
 [코드 저장소](https://github.com/KimHG1995/loglens)
 
@@ -19,4 +20,4 @@ API 요청 로그를 수집하고 ClickHouse에서 미리 집계해 트래픽, �
 
 | 작업 | 요약 |
 | --- | --- |
-| [API 로그 분석 백엔드 MVP 개발](mvp.md) | ClickHouse Materialized View로 로그를 사전 집계하고 트래픽, 지연시간, 에러 리포트와 급증 알림 구현 |
+| [loglens API 로그 분석](mvp.md) | ClickHouse에서 로그를 저장할 때 통계를 미리 집계하고 트래픽이나 서버 오류가 급증하면 Slack으로 알리도록 했습니다. |

@@ -1,89 +1,91 @@
-# 전체 작업 목록
+# 프로젝트 목록
 
-[전체 안내](../README.md)로 돌아갑니다.
+[경력기술서](../experience.md)로 돌아갑니다.
 
 ## 회사 프로젝트
 
-### 공공 교육 플랫폼 개발과 운영 개선
+### 공공 교육 플랫폼
 
-2025-11 ~ 현재 | [프로젝트 개요](public-education/README.md)
-
-| 작업 | 요약 |
-| --- | --- |
-| [예약 메시지 발송 비용 개선](public-education/reservation-messages.md) | 반복 발송 비용을 줄이기 위한 알림톡 전환 제안과 구현 |
-| [출결 상태와 단체 인증 처리 개선](public-education/attendance.md) | 출결 상태 변경을 트랜잭션으로 묶고 단체 인증의 병렬 처리와 실패 목록 구현 |
-| [예약과 취소의 동시 요청 처리 개선](public-education/reservation.md) | 예약과 취소의 상태 변경, 잔여 인원 갱신을 트랜잭션과 DB 잠금으로 처리 |
-| [운영 데이터 집계와 Google Sheets 자동화](public-education/google-sheets-automation.md) | 수동 데이터 정리 업무를 크론으로 자동화하고, 데이터 규모에 따라 애플리케이션 가공과 청크 처리로 18개 Google Sheets 생성 |
-| [공공 교육 플랫폼 개발과 운영](public-education/operations.md) | 교육, 예약, 출결, 관리자 기능의 웹과 서버 개발 및 운영 이슈 대응 |
-
-### 교육 서비스 개발과 운영 개선
-
-2024-01 ~ 2025-10 | [프로젝트 개요](education-services/README.md)
+2025-11 ~ 현재 / [프로젝트 개요](public-education/README.md)
 
 | 작업 | 요약 |
 | --- | --- |
-| [쿠폰 이벤트 시스템](education-services/promotion.md) | 판매처 구매 정보 연동, 쿠폰 템플릿과 이벤트 구조 설계, 관리자 풀스택 개발 |
-| [AI 심리검사 서비스 개편](education-services/assessment-renewal.md) | Java Spring 서버를 NestJS와 Drizzle 기반 공통 심리검사 서버로 전환 |
-| [통합 알림 시스템](education-services/notifications.md) | 공통 알림 발송, 이력 추적과 배포 자동화 구현 |
-| [계열사 연동 서비스 서버 재구성과 관리자 페이지 개발](education-services/art-service-renewal.md) | Java 서버를 NestJS로 재구성하고 인프라, 배포, 자랑하기 웹과 관리자 페이지 개발 |
-| [개인 고객 서비스 관리자 페이지](education-services/b2c-admin.md) | 관련 부서와 기능을 정리하고 관리자 페이지를 풀스택으로 개발 및 유지보수 |
-| [개인 고객 수강 앱 서버](education-services/class-app-server.md) | 선임 개발자의 설계를 지원하고 수강 앱 서버 신규 개발과 데이터 마이그레이션 수행 |
+| [예약 안내를 알림톡으로 전환](public-education/reservation-messages.md) | 알림톡 전환을 제안하고 발송 방식을 바꿔 건당 비용을 30원에서 7.5원으로 낮췄습니다. |
+| [출결 관리와 단체 인증](public-education/attendance.md) | 출결 상태를 한 트랜잭션에서 변경하고 단체 인증은 병렬로 처리해 실패한 건을 따로 표시했습니다. |
+| [예약과 취소의 동시 요청 처리](public-education/reservation.md) | 여러 요청이 겹쳐도 예약 상태와 잔여 인원이 어긋나지 않도록 트랜잭션과 MySQL 잠금을 적용했습니다. |
+| [운영 데이터 집계와 Google Sheets 자동화](public-education/google-sheets-automation.md) | 시트 18개를 정기적으로 갱신하고, 원본 데이터가 약 1천만 건인 작업은 데이터를 나눠 처리했습니다. |
+| [공공 교육 플랫폼 개발과 운영](public-education/operations.md) | 예약과 출결 관리 API, 일부 React 화면을 개발하고 운영 중 발생하는 오류에 대응하고 있습니다. |
 
-### 단기 구인구직 플랫폼 운영 개선
+### 교육 서비스
 
-2021-07 ~ 2024-01 | [프로젝트 개요](platform-operations/README.md)
+2024-01 ~ 2025-10 / [프로젝트 개요](education-services/README.md)
 
 | 작업 | 요약 |
 | --- | --- |
-| [관리자 페이지 개발과 기능 추가](platform-operations/initial-admin.md) | 초기 관리자 페이지 단독 개발과 이후 풀스택 기능 추가 |
-| [급여 정산과 환불](platform-operations/settlement.md) | 급여 지급과 환불을 내부 관리자 페이지에서 처리하도록 단독 풀스택 개발 |
-| [관리자 화면과 API 개선](platform-operations/admin-improvement.md) | 인터널팀 리드로 기획, API 수정과 관리자 화면의 단계별 전환 지원 |
-| [데이터 분석 환경과 대시보드](platform-operations/data-analytics.md) | DS와 데이터 구조를 정하고 분석 환경 구축과 대시보드 집계 방식 개선 |
-| [자동 배포](platform-operations/deployment.md) | Bitbucket Pipelines로 개발 자동 배포와 운영 승인 후 배포 구성 |
-| [이벤트 공통 코드 정리](platform-operations/event-system.md) | 영업과 마케팅 요청을 반영하고 이벤트 백엔드와 DB 처리 코드를 공통화 |
+| [쿠폰 발급과 제휴사 연동](education-services/promotion.md) | 판매처별 구매 정보를 받아 쿠폰을 발급하는 서버와 관리자 화면을 개발하고 공통 정책을 템플릿으로 분리했습니다. |
+| [AI 그림 심리검사 서비스 개편](education-services/assessment-renewal.md) | 여러 서비스가 검사 기능을 함께 쓸 수 있도록 Java Spring 서버를 NestJS와 Drizzle 기반의 공통 서버로 전환했습니다. |
+| [통합 알림 시스템](education-services/notifications.md) | 서비스마다 따로 보내던 알림을 한 시스템에서 처리하고 요청부터 최종 전송 결과까지 추적할 수 있게 했습니다. |
+| [계열사 연동 서비스 개편](education-services/art-service-renewal.md) | Java 서버를 NestJS로 전환하고 배포를 자동화했으며, ‘자랑하기’ 페이지와 관리자 화면을 개발했습니다. |
+| [개인 고객용 서비스의 관리자 화면](education-services/b2c-admin.md) | 관리자 시스템을 인수해 수업, 출석, 사용자 등급을 관리하는 화면과 API를 개발하고 유지보수했습니다. |
+| [수강 앱 서버 개발과 데이터 이전](education-services/class-app-server.md) | 선임 개발자가 주도한 설계를 지원하고 수강 앱 서버 개발과 기존 데이터 이전을 맡았습니다. |
 
-[TTS 발음 교정과 웹 서비스 유지보수](../experience.md#tts-서비스-기업)
+### 단기 구인구직 플랫폼
+
+2021-07 ~ 2024-01 / [프로젝트 개요](platform-operations/README.md)
+
+| 작업 | 요약 |
+| --- | --- |
+| [사내 관리자 시스템 구축](platform-operations/initial-admin.md) | 운영자가 개발자에게 요청하던 업무를 직접 처리할 수 있도록 사내 관리자 시스템을 단독으로 개발했습니다. |
+| [급여 정산과 환불 관리](platform-operations/settlement.md) | 사내에서 급여 지급과 환불을 처리할 수 있도록 관리자 화면, 서버, 데이터베이스를 단독으로 개발했습니다. |
+| [관리자 화면의 단계별 전환](platform-operations/admin-improvement.md) | 인터널팀을 이끌며 화면 개편을 기획하고 기능을 하나씩 전환할 수 있도록 API 버전을 나눴습니다. |
+| [데이터 분석 환경과 대시보드](platform-operations/data-analytics.md) | 분석 담당자와 데이터 구조를 정하고 대시보드에서 미리 집계한 통계를 조회할 수 있게 했습니다. |
+| [개발 환경과 운영 환경의 배포 자동화](platform-operations/deployment.md) | Bitbucket Pipelines에서 개발 서버는 자동으로, 운영 서버는 승인 후에 배포하도록 설정했습니다. |
+| [이벤트 공통 기능 개발](platform-operations/event-system.md) | 광고 유입 추적, 푸시 발송, 지표 수집 기능을 여러 이벤트에서 재사용할 수 있도록 공통 모듈로 만들었습니다. |
+
+### TTS 서비스
+
+2020-12 ~ 2021-06 (인턴) / [발음 교정과 웹 서비스 유지보수](../experience.md#tts-서비스-기업)
 
 ## 사이드 프로젝트
 
-### PaperTrail 전자문서 생성과 증적 플랫폼
+### PaperTrail 전자문서 생성과 검증
 
-2026-07 | [프로젝트 개요](papertrail/README.md)
-
-| 작업 | 요약 |
-| --- | --- |
-| [전자문서 생성과 증적 플랫폼 개발](papertrail/platform.md) | 멀티테넌트 문서 생성 API와 비동기 렌더, 해시 기반 증적, 재현성 검증, Webhook과 Admin 콘솔 구현 |
-
-### AI 개발 품질 자동화 환경
-
-2026-05 ~ 현재 | [프로젝트 개요](ai-development-setup/README.md)
+2026-07 / [프로젝트 개요](papertrail/README.md)
 
 | 작업 | 요약 |
 | --- | --- |
-| [Codex 개발 및 검증 루프 자동화](ai-development-setup/codex-quality.md) | 변경 범위에 맞는 검사를 선택하고 문제 수정과 재검증까지 이어가는 품질 루프 구성 |
-| [Claude Code 개발 워크플로 자동화](ai-development-setup/claude-workflow.md) | Rules, Skills, Hooks로 요구사항 확인부터 타입 검사와 테스트 피드백까지 연결 |
-| [AI용 TypeScript 코드 그래프 분석 환경](ai-development-setup/typescript-graph.md) | 대상 프로젝트 의존성을 변경하지 않고 심볼, 타입과 호출 관계를 MCP로 탐색 |
+| [PaperTrail 문서 생성과 검증](papertrail/platform.md) | PDF를 비동기로 생성하고 같은 입력과 템플릿으로 다시 만든 문서의 해시를 비교하는 기능을 구현했습니다. |
 
-### loglens API 로그 분석 백엔드
+### AI 코딩 도구와 코드 검증 자동화
 
-2026-07 | [프로젝트 개요](loglens/README.md)
+2026-05 ~ 현재 / [프로젝트 개요](ai-development-setup/README.md)
 
 | 작업 | 요약 |
 | --- | --- |
-| [API 로그 분석 백엔드 MVP 개발](loglens/mvp.md) | ClickHouse Materialized View로 로그를 사전 집계하고 트래픽, 지연시간, 에러 리포트와 급증 알림 구현 |
+| [Codex 코드 검증 자동화](ai-development-setup/codex-quality.md) | Codex가 변경한 파일에 맞는 검사를 고르고 오류를 수정한 뒤 관련 검사를 다시 실행하도록 설정했습니다. |
+| [Claude Code 편집 전후 검사](ai-development-setup/claude-workflow.md) | 편집 전에 작업 브랜치를 확인하고 편집 후에는 파일에 맞춰 타입 검사나 테스트를 실행하는 훅을 만들었습니다. |
+| [TypeScript 코드 분석 도구 연동](ai-development-setup/typescript-graph.md) | 프로젝트의 의존성을 바꾸지 않고 AI가 함수 호출 관계와 타입을 조회할 수 있도록 분석 도구를 MCP로 연결했습니다. |
+
+### loglens API 로그 분석
+
+2026-07 / [프로젝트 개요](loglens/README.md)
+
+| 작업 | 요약 |
+| --- | --- |
+| [loglens API 로그 분석](loglens/mvp.md) | ClickHouse에서 로그를 저장할 때 통계를 미리 집계하고 트래픽이나 서버 오류가 급증하면 Slack으로 알리도록 했습니다. |
 
 ### NetBox Cloud Inventory
 
-2026-07 | [프로젝트 개요](netbox-cloud-inventory/README.md)
+2026-07 / [프로젝트 개요](netbox-cloud-inventory/README.md)
 
 | 작업 | 요약 |
 | --- | --- |
-| [멀티클라우드 인프라 자산 관리 PoC 개발](netbox-cloud-inventory/inventory.md) | AWS와 NAVER Cloud Platform Export를 공통 모델로 정규화하고 Preview 승인 후 NetBox에 멱등 반영하는 수동 Import PoC 구현 |
+| [NetBox 클라우드 자산 관리](netbox-cloud-inventory/inventory.md) | AWS와 NAVER Cloud Platform에서 내려받은 파일을 같은 형식으로 변환하고 승인한 변경 사항만 NetBox에 반영하도록 했습니다. |
 
 ### HR 계약과 현장 운영 SaaS
 
-2025-09 ~ 2025-11, 본업 병행 | [프로젝트 개요](hr-saas/README.md)
+2025-09 ~ 2025-11, 본업 병행 / [프로젝트 개요](hr-saas/README.md)
 
 | 작업 | 요약 |
 | --- | --- |
-| [HR 계약과 현장 운영 SaaS MVP 개발](hr-saas/mvp.md) | HR 서비스 PoC의 웹, 서버, DB, 인증과 배포 환경 개발 |
+| [전자계약과 현장 업무 관리](hr-saas/mvp.md) | 관리자용 웹과 사용자용 웹, 서버를 개발하고 배포 환경에서 전자계약과 현장 업무 보고 기능을 검증했습니다. |
