@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const output = path.join(root, 'site/content');
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
-const sources = ['experience.md', 'timeline.md'];
+const sources = ['experience.md', 'profile.md', 'timeline.md'];
 async function collect(dir) {
   for (const item of await readdir(path.join(root, dir), { withFileTypes: true })) {
     const name = path.posix.join(dir, item.name);

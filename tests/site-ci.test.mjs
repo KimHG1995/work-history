@@ -27,7 +27,7 @@ test('internal guides require documentation checks only', () => {
 });
 
 test('published Markdown builds the site and marks AI input changed', () => {
-  for (const file of ['experience.md', 'timeline.md', 'projects/demo/task.md', 'projects/demo/README.md']) {
+  for (const file of ['experience.md', 'profile.md', 'timeline.md', 'projects/demo/task.md', 'projects/demo/README.md']) {
     const impact = classifyChanges([file]);
     assert.equal(impact.site, true, file);
     assert.equal(impact.worker, true, file);

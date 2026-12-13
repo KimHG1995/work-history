@@ -14,7 +14,7 @@ export function documentsForSite(documents, site) {
     const url = document?.url;
     if (typeof url !== 'string' || !url.startsWith('/') || /[\\%?#\s]/u.test(url)) throw new Error('Invalid public document path');
     const route = url.startsWith('/work-history/') ? url.slice('/work-history/'.length) : url.slice(1);
-    if (route !== '' && route !== 'timeline' &&
+    if (route !== '' && route !== 'profile' && route !== 'timeline' &&
         !(route.startsWith('projects/') && route.split('/').every(part => part && part !== '.' && part !== '..'))) {
       throw new Error('Unexpected generated public document path');
     }

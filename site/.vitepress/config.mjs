@@ -19,6 +19,7 @@ const projectGroups = new Map(groups.map(group => [group.name, {
   ]
 }]));
 const groupedNames = new Set(['public-education', 'education-services', 'platform-operations', 'hr-saas', 'loglens', 'papertrail', 'netbox-cloud-inventory', 'ai-development-setup']);
+const profile = { text: '개발자 소개', link: '/profile' };
 const sidebar = [
   projectGroups.get('public-education'),
   projectGroups.get('education-services'),
@@ -80,8 +81,19 @@ export default defineConfig({
   ],
   themeConfig: {
     siteTitle: '개발과 작업 기록',
-    nav: [{ text: '근무 기록', link: '/' }, { text: '전체 작업', link: '/projects/' }, { text: '기간별 기록', link: '/timeline' }, { text: '사이트 안내', items: [{ text: '소개', link: '/about' }, { text: '개인정보 안내', link: '/privacy' }] }],
-    sidebar: [{ text: '기록 살펴보기', items: [{ text: '근무 기록', link: '/' }, { text: '전체 작업 목록', link: '/projects/' }, { text: '기간별 기록', link: '/timeline' }] }, ...sidebar],
+    nav: [
+      { text: '근무 기록', link: '/' },
+      profile,
+      { text: '전체 작업', link: '/projects/' },
+      { text: '기간별 기록', link: '/timeline' },
+      { text: '사이트 안내', items: [{ text: '사이트 소개', link: '/about' }, { text: '개인정보 안내', link: '/privacy' }] }
+    ],
+    sidebar: [{ text: '기록 살펴보기', items: [
+      { text: '근무 기록', link: '/' },
+      profile,
+      { text: '전체 작업 목록', link: '/projects/' },
+      { text: '기간별 기록', link: '/timeline' }
+    ] }, ...sidebar],
     outline: { level: [2, 3], label: '이 페이지에서' },
     search: { provider: 'local', options: { locales: { root: { translations: { button: { buttonText: '검색', buttonAriaLabel: '문서 검색' }, modal: { noResultsText: '검색 결과가 없습니다.', resetButtonTitle: '검색어 지우기', footer: { selectText: '선택', navigateText: '이동', closeText: '닫기' } } } } } } },
     docFooter: { prev: '이전 작업', next: '다음 작업' },

@@ -20,7 +20,7 @@ export function classifyChanges(paths) {
     if (typeof file !== 'string' || !file || path.posix.isAbsolute(file) || file.split('/').includes('..')) return full();
     if (file.endsWith('.md')) set('docsCheck');
     if (internalFiles.has(file) || file.startsWith('docs/') || file.startsWith('templates/')) continue;
-    if (['experience.md', 'timeline.md'].includes(file) || file.startsWith('projects/')) {
+    if (['experience.md', 'profile.md', 'timeline.md'].includes(file) || file.startsWith('projects/')) {
       set('docsCheck', 'site', 'build', 'unit', 'worker');
     } else if (file.startsWith('tests/')) {
       set('unit');

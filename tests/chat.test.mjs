@@ -100,6 +100,25 @@ test('AI and AX questions retrieve side projects as well as company projects',as
  assert.deepEqual(search('내일 날씨',docs),[]);
 });
 
+test('profile questions use the introduction on both sites while career and project questions keep their sources', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { publicSites, documentsForSite } = await import('../worker/public-sites.mjs');
+  const { selectContext } = await import('../worker/search.mjs');
+  const docs = JSON.parse(await readFile(new URL('../worker/generated/docs.json', import.meta.url), 'utf8'));
+  for (const site of publicSites) {
+    const index = documentsForSite(docs, site);
+    for (const question of ['자기소개 해주세요', '어떤 개발자인가요?', '개발 가치관이 궁금해', '이 개발자의 강점은?', '앞으로 어떤 개발자가 되고 싶나요?']) {
+      const [profile] = selectContext(question, index);
+      assert.equal(profile.url, site.base + 'profile', question);
+      assert.match(profile.text, /알림톡/);
+      assert.match(profile.text, /분산 시스템/);
+      assert.ok(profile.text.length <= 2000);
+    }
+    assert.equal(selectContext('총 경력이 몇 년인가요?', index)[0].url, site.base);
+    assert.equal(selectContext('쿠폰 이벤트 시스템', index)[0].url, site.base + 'projects/education-services/promotion');
+  }
+});
+
 test('English search terms do not match inside unrelated words',()=>{
  assert.deepEqual(search('AI', [{title:'웹 화면',text:'Tailwind CSS를 사용했습니다.',url:'/web'}]),[]);
 });

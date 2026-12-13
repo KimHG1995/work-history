@@ -3,7 +3,7 @@ import path from 'node:path';
 import { readSiteConfig } from './site-config.mjs';
 const site = readSiteConfig();
 const root=path.resolve(import.meta.dirname,'..');
-const files=['experience.md','timeline.md'];
+const files=['experience.md','profile.md','timeline.md'];
 async function collect(dir){for(const entry of await readdir(path.join(root,dir),{withFileTypes:true})){const file=dir+'/'+entry.name;if(entry.isDirectory())await collect(file);else if(entry.name.endsWith('.md')&&entry.name!=='README.md')files.push(file);}}
 await collect('projects');
 const docs=[];

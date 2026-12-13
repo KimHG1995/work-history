@@ -8,6 +8,7 @@
 ## 찾아보기
 
 - [근무 기록](experience.md): 회사 설명, 근무 기간, 역할과 주요 작업
+- [개발자 소개](profile.md)에서 개발 가치관, 강점과 성장 목표를 소개합니다.
 - [전체 작업 목록](projects/README.md): 작업별 요약과 상세 문서 링크
 - [기간별 기록](timeline.md): 근무 기간과 확인한 작업 기간
 - [작성 방법](writing-guide.md): 짧고 쉽게 기록하는 기준
@@ -31,6 +32,7 @@ work-history/
 ├── README.md
 ├── AGENTS.md
 ├── experience.md
+├── profile.md
 ├── writing-guide.md
 ├── timeline.md
 ├── projects/
@@ -103,7 +105,7 @@ cp templates/task.md projects/my-project/my-task.md
 ## 웹사이트 관리
 
 기존 Markdown을 수정하고 `main`에 푸시하면 GitHub Pages가 자동으로 갱신됩니다.
-근무 기록, 기간별 기록, 프로젝트 문서가 웹에 표시됩니다.
+근무 기록, 개발자 소개, 기간별 기록, 프로젝트 문서가 웹에 표시됩니다.
 새 프로젝트 폴더와 작업 파일은 메뉴에 자동으로 추가됩니다.
 
 로컬에서 확인할 때는 아래 명령을 사용합니다.
