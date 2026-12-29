@@ -1,5 +1,5 @@
 const ignored=new Set(['어떻게','무엇','어떤','했어','했나요','개발','프로젝트','알려줘','내용','대한','관련','사용','설명','있어']);
-function matches(text,term){
+export function matches(text,term){
  // Short English names such as AI must not match Tailwind or mail.
  if(/^[a-z0-9+#.]+$/.test(term)){
   const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -7,9 +7,12 @@ function matches(text,term){
  }
  return text.includes(term);
 }
-export function search(question,docs){
+export function searchTerms(question) {
  const words=question.toLowerCase().normalize('NFKC').match(/[\p{L}\p{N}+#.]+/gu)||[];
- const terms=[...new Set(words.map(w=>w.replace(/(에서는|에서|으로|까지|했던|했던가|인가요|했나요|했어|은|는|을|를|이|가|와|과|에)$/u,'')).filter(w=>w.length>=2&&!ignored.has(w)))];
+ return [...new Set(words.map(w=>w.replace(/(에서는|에서|으로|까지|했던|했던가|인가요|했나요|했어|은|는|을|를|이|가|와|과|에)$/u,'')).filter(w=>w.length>=2&&!ignored.has(w)))];
+}
+export function search(question,docs){
+ const terms=searchTerms(question);
  if(!terms.length)return [];
  // AX is a search synonym, not a claim that an organisation-wide rollout occurred.
  const expanded=terms.includes('ax')?[...new Set([...terms,'ai','코딩','검증'])]:terms;
@@ -57,10 +60,19 @@ function monthsCovered(sections, asOf) {
  return total;
 }
 
-function asksAboutDeveloper(question) {
+export function asksAboutDeveloper(question) {
  const introduction = /자기\s*소개|자소서|개발자\s*소개|어떤\s*개발자|가치관|개발\s*철학|개발.*중요하게|성장\s*(방향|목표)|앞으로.*(목표|성장)/;
  const strengths = /^(강점|장점|특기|잘하는)|개발자.*(강점|장점|잘하|역량)|직무\s*역량|주도적으로.*개선|비즈니스.*기여/;
  return introduction.test(question) || strengths.test(question.trim());
+}
+
+export function careerStats(docs, now = new Date()) {
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).formatToParts(now);
+ const asOf=`${parts.find(p=>p.type==='year').value}-${parts.find(p=>p.type==='month').value}`;
+ const employment=docs.filter(d=>(d.url==='/'||d.url==='/work-history/')&&/근무 기간\s+\d{4}-\d{2}/.test(d.text));
+ const months=monthsCovered(employment,asOf);
+ const regular=monthsCovered(employment.filter(d=>!/역할\s+인턴/.test(d.text)),asOf);
+ return {asOf, employment, months, regular};
 }
 
 export function selectContext(question,docs,now=new Date()) {
@@ -73,15 +85,11 @@ export function selectContext(question,docs,now=new Date()) {
    return [{ title, url, text }];
   }
  }
- const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).formatToParts(now);
- const asOf=`${parts.find(p=>p.type==='year').value}-${parts.find(p=>p.type==='month').value}`;
  const hits=search(question,docs);
  const overviewQuestion=/(총.*경력|전체.*경력|경력.*(기간|요약|소개|얼마|몇|궁금)|몇\s*년|연차|경력\s*(알려|어떻|있|돼|되)|(?:일한|근무한|개발한)\s*지\s*얼마|어떤\s*개발자|자기\s*소개|경험.*요약)/.test(question);
  if(hits.length&&!overviewQuestion)return hits;
- const employment=docs.filter(d=>(d.url==='/'||d.url==='/work-history/')&&/근무 기간\s+\d{4}-\d{2}/.test(d.text));
+ const {asOf, employment, months, regular}=careerStats(docs,now);
  if(!employment.length)return hits;
- const months=monthsCovered(employment,asOf);
- const regular=monthsCovered(employment.filter(d=>!/역할\s+인턴/.test(d.text)),asOf);
  const catalog=[...new Set(docs.filter(d=>d.url.includes('/projects/')).map(d=>d.title))].join(', ').slice(0,350);
  const summaries=employment.map(d=>d.text.split('\n').filter(line=>/회사 설명|근무 기간|역할|직급|사용 언어|백엔드|프론트엔드/.test(line)).join('\n'));
  const duration=m=>`${m}개월 (약 ${Math.floor(m/12)}년 ${m%12}개월, ${m>0?Math.floor(m/12)+1:0}년 차)`;
