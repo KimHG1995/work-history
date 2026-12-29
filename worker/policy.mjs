@@ -3,7 +3,8 @@ export function reserve(previous, ip, hash, now) {
   state.calls = (state.calls || []).filter(x => x.at > now - 60000);
   state.active = (state.active || []).filter(x => x.until > now);
   if ((state.cooldown || 0) > now) return {ok:false, reason:'provider', retryAfter:Math.ceil((state.cooldown-now)/1000)};
-  if (state.calls.some(x=>x.ip===ip && x.hash===hash)) return {ok:false,reason:'duplicate',retryAfter:60};
+  const duplicate = state.calls.find(x => x.ip === ip && x.hash === hash);
+  if (duplicate) return {ok:false, reason:'duplicate', retryAfter:Math.ceil((duplicate.at + 60000 - now) / 1000)};
   const mine=state.calls.filter(x=>x.ip===ip);
   const waits=[0];
   if(state.calls.length)waits.push(state.calls.at(-1).at+1000-now);

@@ -5,7 +5,8 @@ import { resolveChatApiUrl } from '../site/chat.config.mjs';
 import { publicSites, documentsForSite } from '../worker/public-sites.mjs';
 import { hashDocuments } from '../worker/docs-version.mjs';
 
-const safeCodes = new Set(['provider_http_401', 'err_free_access_denied', 'err_free_rate', 'err_free_prompt_cap', 'docs_outdated', 'cost_unverified', 'empty_answer']);
+const safeCodes = new Set(['provider_http_401', 'provider_http_402', 'free_quota_exhausted', 'insufficient_user_quota',
+  'provider', 'rate', 'duplicate', 'err_free_access_denied', 'err_free_rate', 'err_free_prompt_cap', 'docs_outdated', 'cost_unverified', 'empty_answer']);
 async function readJson(response) {
   if (!response.body) throw new Error('Verification response is empty');
   const reader = response.body.getReader(); let size = 0; const chunks = [];

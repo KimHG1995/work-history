@@ -1,13 +1,14 @@
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
 import { withBase } from 'vitepress';
-import { selectContext } from '../../../worker/search.mjs';
+import { documentReply, readChatReply } from './chat-reply.mjs';
 import { hashDocuments } from '../../../worker/docs-version.mjs';
 import { requestCurrentChat } from './chat-request.mjs';
 import ChatMascot from './ChatMascot.vue';
 const dialog = ref(null);
 const question = ref('');
 const answer = ref('');
+const ai = ref(false);
 const sources = ref([]);
 const loading = ref(false);
 const remaining = ref(0);
@@ -15,7 +16,7 @@ const elapsed = ref(0);
 const loadingMessage = ref('관련 문서를 찾고 있어요');
 const api = import.meta.env.VITE_CHAT_API_URL || '';
 let index; let docsDigest; let timer; let controller; let loadingTimer;
-const disabled = computed(() => loading.value || remaining.value > 0 || !question.value.trim());
+const disabled = computed(() => loading.value || !question.value.trim());
 function onQuestionKeydown(event) {
   if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
   event.preventDefault();
@@ -25,44 +26,52 @@ function open() { dialog.value.showModal(); }
 function close() { dialog.value.close(); }
 function wait(seconds) {
   clearInterval(timer); remaining.value = seconds;
-  timer = setInterval(() => { remaining.value = Math.max(0, remaining.value - 1); if (!remaining.value) clearInterval(timer); }, 1000);
+  const until = Date.now() + seconds * 1000;
+  timer = setInterval(() => {
+    remaining.value = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    if (!remaining.value) clearInterval(timer);
+  }, 1000);
 }
 onUnmounted(() => { clearInterval(timer); clearInterval(loadingTimer); controller?.abort(); });
 async function ask() {
   if (disabled.value) return;
-  loading.value = true; answer.value = ''; sources.value = [];
+  loading.value = true; answer.value = ''; sources.value = []; ai.value = false;
   elapsed.value = 0; loadingMessage.value = '관련 문서를 찾고 있어요';
   loadingTimer = setInterval(() => { elapsed.value += 1; }, 1000);
   try {
     if (!index) {
       const response = await fetch(withBase('/chat-docs.json'));
       if (!response.ok) throw new Error('index');
-      index = await response.json();
-      docsDigest = await hashDocuments(index);
+      const documents = await response.json();
+      if (!Array.isArray(documents) || !documents.length) throw new Error('index');
+      index = documents;
     }
-    sources.value = selectContext(question.value, index);
-    if (!sources.value.length) {
-      answer.value = '공개 문서에서 관련 내용을 찾지 못했습니다. 프로젝트명이나 기술 이름을 넣어 질문해 주세요.';
-      return;
-    }
-    if (!api) { answer.value = '관련 문서를 찾았습니다. 아래 링크에서 확인해 주세요.'; return; }
+    const prompt = question.value.trim();
+    const local = documentReply(prompt, index);
+    answer.value = local.answer;
+    sources.value = local.sources;
+    if (!api || local.direct || remaining.value > 0) return;
+    docsDigest ??= await hashDocuments(index);
     loadingMessage.value = 'AI 답변을 기다리고 있어요';
     controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 35000);
     try {
-      const response = await requestCurrentChat({ api, docsDigest, question: question.value.trim(), signal: controller.signal });
-      if (!response) { answer.value = 'AI 문서가 갱신 중이거나 연결할 수 없습니다. 아래의 최신 문서 링크를 확인해 주세요.'; return; }
-      const body = await response.json();
-      answer.value = typeof body.answer === 'string' ? body.answer : (typeof body.message === 'string' ? body.message : 'AI 답변을 받지 못했습니다. 아래 문서를 확인해 주세요.');
-      // Links come from the local document index, never from model output.
-      if (Array.isArray(body.sources)) sources.value = body.sources.flatMap(source => {
-        const doc = index.find(doc => doc.url === source.url);
-        return doc ? [{title: doc.title, url: doc.url}] : [];
-      });
-      if (Number.isFinite(body.retryAfter) && body.retryAfter > 0) wait(Math.min(86400, Math.ceil(body.retryAfter)));
-      else if (response.ok) wait(10);
+      const response = await requestCurrentChat({ api, docsDigest, question: prompt, signal: controller.signal });
+      const reply = await readChatReply(response, local, index);
+      answer.value = reply.answer;
+      sources.value = reply.sources;
+      ai.value = reply.ai;
+      wait(reply.wait);
     } finally { clearTimeout(timeout); }
-  } catch { answer.value = '지금은 AI 답변을 제공하기 어렵습니다. 아래 문서를 확인해 주세요.'; }
+  } catch {
+    if (answer.value) wait(10);
+    else {
+      index = undefined;
+      docsDigest = undefined;
+      answer.value = '검색할 문서를 불러오지 못했습니다. 경력기술서에서 직접 확인해 주세요.';
+      sources.value = [{ title:'경력기술서', url:withBase('/') }];
+    }
+  }
   finally { loading.value = false; clearInterval(loadingTimer); }
 }
 </script>
@@ -79,18 +88,20 @@ async function ask() {
       <label for="chat-question">궁금한 내용</label>
       <textarea id="chat-question" v-model="question" @keydown="onQuestionKeydown" aria-describedby="chat-keyboard-hint" maxlength="500" rows="3" placeholder="총 경력이 궁금해" :disabled="loading" />
       <p id="chat-keyboard-hint" class="chat-note">Enter로 전송, Shift+Enter로 줄바꿈</p>
-      <p class="chat-note">질문과 관련 문서 일부가 AI 제공자에게 전송됩니다. 개인정보는 입력하지 마세요.</p>
-      <button type="submit" class="chat-submit" :disabled="disabled">{{ loading ? '문서에서 답을 찾고 있습니다…' : remaining ? `${remaining}초 후 다시 질문` : '질문하기' }}</button>
+      <p class="chat-note">AI 답변을 요청하면 질문과 관련 문서 일부가 AI 제공자에게 전송됩니다. 개인정보는 입력하지 마세요.</p>
+      <button type="submit" class="chat-submit" :disabled="disabled">{{ loading ? '답변을 찾고 있습니다…' : remaining || !api ? '문서에서 찾기' : '질문하기' }}</button>
+      <p v-if="remaining" class="chat-note">지금은 공개 문서에서 바로 찾습니다. {{ remaining }}초 후 AI에 다시 요청할 수 있습니다.</p>
     </form>
     <div v-if="loading" class="chat-loading" role="status" aria-live="polite">
       <span class="chat-spinner" aria-hidden="true"></span>
       <div><strong>{{ loadingMessage }}</strong><p>잠시만 기다려 주세요. <span aria-hidden="true">{{ elapsed }}초 경과</span></p></div>
     </div>
     <section class="chat-result" aria-live="polite" :aria-busy="loading">
-      <p v-if="answer" class="chat-answer">{{ answer }}</p>
-      <template v-if="sources.length && !loading"><h3>관련 문서</h3><ol><li v-for="(source, i) in sources" :key="source.url"><a :href="source.url">[{{ i + 1 }}] {{ source.title }}</a></li></ol></template>
+      <h3 v-if="answer && sources.length">{{ ai ? 'AI 답변' : '공개 문서에서 찾은 내용' }}</h3>
+      <p v-if="answer && (!loading || sources.length)" class="chat-answer">{{ answer }}</p>
+      <template v-if="sources.length"><h3>관련 문서</h3><ol><li v-for="(source, i) in sources" :key="source.url"><a :href="source.url">[{{ i + 1 }}] {{ source.title }}</a></li></ol></template>
     </section>
-    <p class="chat-note">AI 답변은 원문과 함께 확인해 주세요. 이용 한도에 도달하면 문서 링크를 제공합니다.</p>
+    <p v-if="ai" class="chat-note">AI 답변은 원문과 함께 확인해 주세요.</p>
   </dialog>
 </template>
 
