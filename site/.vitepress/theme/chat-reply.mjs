@@ -27,7 +27,7 @@ export function documentReply(question, docs, now = new Date()) {
       const [year, month] = asOf.split('-');
       const years = Math.floor(total / 12);
       const duration = [years && years + '년', total % 12 && total % 12 + '개월'].filter(Boolean).join(' ') || '0개월';
-      const answer = `${year}년 ${Number(month)}월 기준으로 인턴 ${include ? '포함' : '제외'} 경력은 약 ${duration}으로 ${years + 1}년 차입니다.\n\n경력기술서에 적힌 근무 기간을 월 단위로 계산했습니다.`;
+      const answer = `${year}년 ${Number(month)}월 기준으로 인턴 ${include ? '포함' : '제외'} 경력은 약 ${duration}(${years + 1}년 차)입니다.\n\n경력기술서에 적힌 근무 기간을 월 단위로 계산했습니다.`;
       return { answer, sources: [source(home[0])], direct: true };
     }
   }

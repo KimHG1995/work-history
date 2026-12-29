@@ -11,7 +11,7 @@ for (const site of publicSites) {
   test(site.base + ' career answers use the existing month calculation, never the AI instructions', () => {
     const regular = reply('총 경력이 궁금해');
     assert.equal(regular.direct, true);
-    assert.match(regular.answer, /2026년 9월.*인턴 제외.*5년 1개월.*6년 차/);
+    assert.match(regular.answer, /2026년 9월.*인턴 제외.*5년 1개월\(6년 차\)입니다/);
     assert.match(reply('인턴 포함해서 몇 년 차야?').answer, /인턴 포함.*5년 7개월/);
     assert.match(reply('인턴 제외한 경력은?').answer, /인턴 제외.*5년 1개월/);
     assert.deepEqual(regular.sources, [{ title: '경력기술서', url: site.base }]);
