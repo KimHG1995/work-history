@@ -1,9 +1,18 @@
 import { createHmac } from 'node:crypto';
+import { verifiedModel } from '../worker/free-model.mjs';
 const key = process.env.ORCAROUTER_API_KEY;
 if (!key) throw new Error('Missing API secret.');
-const response = await fetch('https://api.orcarouter.ai/v1/chat/completions', {method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json','X-OrcaRouter-Include-Cost':'true'},body:JSON.stringify({model:'orcarouter/free',messages:[{role:'user',content:'한국어로 연결 확인이라고만 답하세요.'}],max_tokens:16,stream:false}),signal:AbortSignal.timeout(30000)});
+const model = await verifiedModel(process.env.FREE_ROUTE || 'router');
+const response = await fetch('https://api.orcarouter.ai/v1/chat/completions', {
+  method:'POST', redirect:'error',
+  headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json','X-OrcaRouter-Include-Cost':'true'},
+  body:JSON.stringify({model,messages:[{role:'user',content:'한국어로 연결 확인이라고만 답하세요.'}],max_tokens:16,stream:false}),
+  signal:AbortSignal.timeout(30000)
+});
 const body = await response.json();
-console.log(JSON.stringify({status:response.status,fields:Object.keys(body),usage:body.usage,reason:body.error?.metadata?.reason}));
+const {code, metadata} = body.error || {};
+console.log(JSON.stringify({status:response.status,model,code,reason:metadata?.reason,
+  retryAfter:metadata?.retry_after_seconds,cost:body.usage?.cost_usd}));
 const id = response.headers.get('X-Orca-Request-Id');
 if (response.ok && id) {
   await new Promise(resolve=>setTimeout(resolve,2000));

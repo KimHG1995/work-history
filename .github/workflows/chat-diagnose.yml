@@ -2,6 +2,11 @@ name: 무료 AI 응답 진단
 on:
   workflow_dispatch:
     inputs:
+      route:
+        description: 진단할 무료 경로
+        type: choice
+        options: [router, deepseek, glm]
+        default: router
       recover:
         description: 정산 금액 0 확인 후 비용 검사 중단 상태 복구
         type: boolean
@@ -18,5 +23,6 @@ jobs:
           node-version: 22
       - run: node scripts/diagnose-chat.mjs
         env:
+          FREE_ROUTE: ${{ inputs.route }}
           RECOVER_CHAT: ${{ inputs.recover }}
           ORCAROUTER_API_KEY: ${{ secrets.ORCAROUTER_API_KEY }}
