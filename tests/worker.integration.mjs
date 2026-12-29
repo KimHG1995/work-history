@@ -185,3 +185,21 @@ test('Pages validation and provider errors keep the correct CORS and hide privat
     } finally { await mf.dispose(); }
   }
 });
+
+test('free quota failures do not disable the Worker or send more requests during backoff', async () => {
+  const {mf, send, calls} = setup(() => Response.json(
+    { error: { code:'free_quota_exhausted', message:'private provider details' } }, { status:402 }
+  ));
+  try {
+    const first = await send('쿠폰 시스템', { Origin:pagesOrigin });
+    assert.equal(first.status, 503);
+    const body = await first.json();
+    assert.equal(body.code, 'free_quota_exhausted');
+    assert.equal(body.retryAfter, 60);
+    assert.doesNotMatch(JSON.stringify(body), /private|요청이 많/);
+    const next = await send('정산', { 'CF-Connecting-IP':'203.0.113.2' });
+    assert.equal(next.status, 429);
+    assert.equal((await next.json()).code, 'provider');
+    assert.equal(calls(), 1);
+  } finally { await mf.dispose(); }
+});

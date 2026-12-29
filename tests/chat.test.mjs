@@ -140,3 +140,19 @@ test('career duration and year-of-career handle casual questions and month bound
  assert.match(selectContext('몇 년 차?',sample,new Date('2026-08-31T15:00:00Z'))[0].text,/12개월.*1년 0개월.*2년 차/);
  assert.ok(selectContext('쿠폰 프로젝트 경력',docs)[0].url.endsWith('promotion'));
 });
+
+test('provider quota and access errors have safe diagnostics, distinct from traffic limits', () => {
+  for (const code of ['free_quota_exhausted', 'insufficient_user_quota', 'private-token']) {
+    const failure = providerResult(402, {error:{code, message:'private details'}}, null);
+    assert.equal(failure.code, code === 'private-token' ? 'provider_http_402' : code);
+    assert.equal(failure.status, 503);
+    assert.equal(failure.retryAfter, 60);
+    assert.doesNotMatch(JSON.stringify(failure), /private|요청이 많/);
+    assert.ok(!failure.disable);
+  }
+  const denied = providerResult(429, {error:{metadata:{reason:'err_free_access_denied'}}}, '90');
+  assert.doesNotMatch(denied.message, /요청이 많/);
+  assert.equal(denied.retryAfter, 90);
+  const first = reserve({}, 'ip', 'question', 100000);
+  assert.equal(reserve(first.state, 'ip', 'question', 154500).retryAfter, 6);
+});

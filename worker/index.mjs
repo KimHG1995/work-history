@@ -140,7 +140,15 @@ export class ChatGate extends DurableObject {
       if (next.ok) await txn.put('policy', next.state);
       return next;
     });
-    if (!slot.ok) return json({message: slot.disabled ? unavailable.message : '요청이 많습니다. 잠시 후 다시 질문해 주세요.', code: slot.disabled ? 'cost_unverified' : slot.reason, retryAfter: slot.retryAfter, sources}, slot.disabled ? 503 : 429);
+    if (!slot.ok) {
+      if (slot.disabled) return json({...unavailable, code:'cost_unverified', sources}, 503);
+      const messages = {
+        duplicate: '같은 질문을 이미 받았습니다. 관련 문서를 확인해 주세요.',
+        provider: 'AI 요청을 잠시 쉬고 있습니다. 관련 문서를 확인해 주세요.',
+        rate: 'AI 요청 한도에 도달했습니다. 관련 문서를 확인해 주세요.'
+      };
+      return json({message: messages[slot.reason], code: slot.reason, retryAfter: slot.retryAfter, sources}, 429);
+    }
     let result;
     try {
       const response = await fetch('https://api.orcarouter.ai/v1/chat/completions', {

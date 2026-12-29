@@ -19,7 +19,19 @@ export function makePayload(question,docs){
 }
 export function providerResult(status,body,retryHeader){
  const code = ['err_free_access_denied','err_free_rate','err_free_prompt_cap'].includes(body?.error?.metadata?.reason) ? body.error.metadata.reason : undefined;
- if(status===429){const seconds=Number(retryHeader||body?.error?.metadata?.retry_after_seconds);return {ok:false,status:429,code,message:'무료 AI 요청이 많습니다. 잠시 후 다시 질문해 주세요.',retryAfter:Number.isFinite(seconds)&&seconds>0?Math.ceil(seconds):60};}
+ if (status === 402 || status === 429) {
+  const seconds = Number(retryHeader || body?.error?.metadata?.retry_after_seconds);
+  // Back off on quota errors too. A delay is not a promise that access will return.
+  const retryAfter = Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 60;
+  if (status === 402) {
+   const quota = body?.error?.code;
+   return {ok:false, status:503, retryAfter,
+    code: ['free_quota_exhausted', 'insufficient_user_quota'].includes(quota) ? quota : 'provider_http_402',
+    message:'무료 AI를 이용할 수 없어 관련 문서를 안내합니다.'};
+  }
+  const message = code === 'err_free_access_denied' ? '무료 AI 접근이 제한되어 관련 문서를 안내합니다.' : 'AI 요청 한도에 도달했습니다. 관련 문서를 확인해 주세요.';
+  return {ok:false, status, code, message, retryAfter};
+ }
  if(status!==200)return {ok:false,status:503,code:code || `provider_http_${status}`,message:'지금은 AI 답변을 제공하기 어렵습니다. 아래 문서를 확인해 주세요.'};
  const cost=body?.usage?.cost_usd;
  if(!isZeroCost(cost))return {ok:false,status:503,disable:true,code:'cost_unverified',message:'무료 응답 확인이 되지 않아 AI 답변을 중단했습니다.'};
