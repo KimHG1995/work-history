@@ -1,10 +1,12 @@
+export const freeRouter = 'orcarouter/free';
+export const freeGlm = 'z-ai/glm-5.3-flash-free';
 const aliases = new Map([
   ['deepseek', 'deepseek/deepseek-v4.1-flash-1214-free'],
-  ['glm', 'z-ai/glm-5.3-flash-free']
+  ['glm', freeGlm]
 ]);
 
 export async function verifiedModel(route, request = fetch) {
-  if (route === 'router') return 'orcarouter/free';
+  if (route === 'router') return freeRouter;
   const id = aliases.get(route);
   if (!id?.endsWith('-free')) throw new Error('Unknown free route.');
   const response = await request('https://api.orcarouter.ai/v1/models', {

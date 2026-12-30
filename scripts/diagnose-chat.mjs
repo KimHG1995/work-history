@@ -2,13 +2,13 @@ import { createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { makePayload } from '../worker/chat.mjs';
 import { selectContext } from '../worker/search.mjs';
-import { verifiedModel } from '../worker/free-model.mjs';
+import { freeGlm, freeRouter, verifiedModel } from '../worker/free-model.mjs';
 const key = process.env.ORCAROUTER_API_KEY;
 if (!key) throw new Error('Missing API secret.');
 const model = await verifiedModel(process.env.FREE_ROUTE || 'glm');
 const question = '쿠폰 시스템은 어떻게 개발했나요?';
 const payload = process.env.SAMPLE_CHAT === 'true'
-  ? makePayload(question, selectContext(question, JSON.parse(await readFile('worker/generated/docs.json', 'utf8'))))
+  ? makePayload(question, selectContext(question, JSON.parse(await readFile('worker/generated/docs.json', 'utf8'))), model === freeGlm ? freeGlm : freeRouter)
   : {messages:[{role:'user',content:'한국어로 연결 확인이라고만 답하세요.'}],max_tokens:16,stream:false};
 const response = await fetch('https://api.orcarouter.ai/v1/chat/completions', {
   method:'POST', redirect:'error',

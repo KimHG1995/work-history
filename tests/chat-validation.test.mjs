@@ -36,3 +36,11 @@ test('document version stays local and is not forwarded to the model payload', (
   assert.deepEqual(JSON.parse(payload.messages[1].content), { question, documents: [] });
   assert.equal(JSON.stringify(payload).includes(docsDigest), false);
 });
+
+test('only the verified GLM alias gets a separate reasoning budget', () => {
+  const payload = makePayload('쿠폰', [], 'z-ai/glm-5.3-flash-free');
+  assert.equal(payload.reasoning_effort, 'low');
+  assert.equal(payload.max_tokens, 2048);
+  assert.equal(payload.extra_body, undefined);
+  assert.throws(() => makePayload('쿠폰', [], 'z-ai/glm-5.3-flash'));
+});
