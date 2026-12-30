@@ -10,7 +10,7 @@ export async function verifiedModel(route, request = fetch) {
   const id = aliases.get(route);
   if (!id?.endsWith('-free')) throw new Error('Unknown free route.');
   const response = await request('https://api.orcarouter.ai/v1/models', {
-    redirect: 'error', signal: AbortSignal.timeout(5000)
+    redirect: 'manual', signal: AbortSignal.timeout(5000)
   });
   if (!response.ok) throw new Error('Model catalog unavailable.');
   const {data} = await response.json();

@@ -1,6 +1,6 @@
 # 기존 AI Worker 연결
 
-기준일: 2026-12-04
+기준일: 2026-12-30
 
 ## 기본 동작
 
@@ -47,6 +47,14 @@ Worker 배포 과정은 실제 모델을 호출하지 않습니다. 독립 연�
 [실행 36514274673](https://github.com/KimHG1995/work-history/actions/runs/36514274673/job/109232982902)에서 기존 Worker 배포와 두 Origin의 health, release, CORS, 문서 버전 검증은 통과했습니다. 마지막 무료 실호출만 `429 / err_free_access_denied`로 실패했습니다. 사용자는 이후 챗봇 답변이 정상이라고 확인했습니다. 이를 해당 자동 검증 실행의 성공으로 바꾸지는 않습니다.
 
 ## 무료 AI 이용 제한과 문서 답변
+
+2026-12-30에 같은 키로 확인한 결과, [무료 라우터](https://github.com/KimHG1995/work-history/actions/runs/52641897760)는 짧은 질문에도 `402 / free_quota_exhausted`와 `err_free_used`를 반환했습니다. [GLM 무료 모델](https://github.com/KimHG1995/work-history/actions/runs/52642232151)은 공개 문서 질문에 답했고 정산액은 0달러였습니다.
+
+Worker는 요청 제한과 캐시를 먼저 확인합니다. 새로 답변을 만들 때 [공식 모델 목록](https://api.orcarouter.ai/v1/models)에서 `z-ai/glm-5.3-flash-free`의 요청 단가가 0이고 다른 요금 항목이 없는지 확인합니다. 모델 목록을 조회할 때 질문과 API 키는 전송하지 않습니다. 조건이 맞으면 이 모델을 사용하고 확인할 수 없으면 기존 무료 전용 라우터 `orcarouter/free`를 사용합니다. 한 질문은 한 번만 보냅니다. 유료 모델로 전환하지 않습니다.
+
+GLM은 추론과 답변을 합쳐 2,048토큰까지 사용합니다. [기존 512토큰 검사](https://github.com/KimHG1995/work-history/actions/runs/52642033086)에서는 답변이 비어 있어 추론 강도를 낮추고 한도를 조정했습니다. 답변 비용은 응답이나 정산 내역에서 0달러로 확인합니다. 비용을 확인하지 못하면 AI 호출을 중단합니다.
+
+`무료 AI 응답 진단`에서 경로를 고르면 지정한 무료 경로에만 질문을 한 번 보냅니다. `sample`을 선택하면 실제 공개 문서를 사용합니다. 로그에서 HTTP 상태, 오류 코드, 답변 유무, 종료 이유와 정산액을 확인합니다. [무료 모델 한도](https://docs.orcarouter.ai/routing/free-models)는 계정과 모델에 따라 달라지며, 일일 한도는 한국 시간 오전 9시에 갱신됩니다.
 
 Worker 상태와 문서 버전이 정상이어도 실제 답변 요청은 거절될 수 있습니다. [OrcaRouter 오류 안내](https://docs.orcarouter.ai/operations/errors)에 따라 HTTP 402의 알려진 코드만 구분합니다. 무료 모델이 요청을 처리할 수 없으면 `free_quota_exhausted`를, 워크스페이스 크레딧이 부족하면 `insufficient_user_quota`를 반환합니다. 원인을 구분할 수 없으면 `provider_http_402`로 표시합니다. 제공자가 보낸 오류 원문은 노출하지 않습니다.
 

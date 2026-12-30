@@ -5,18 +5,47 @@ import { readFileSync } from 'node:fs';
 import { hashDocuments } from '../worker/docs-version.mjs';
 const docsDigest = await hashDocuments(JSON.parse(readFileSync('worker/generated/docs.json', 'utf8')));
 const origin = 'https://kimhg1995.github.io';
-function setup(reply) {
+const glm = 'z-ai/glm-5.3-flash-free';
+function setup(reply, catalog = () => Response.json({data:[{id:glm,pricing:{request:'0.000000'}}]})) {
   let calls = 0; let lastPayload;
   const mf = new Miniflare(convertV4MiniflareOptions({modules:true, scriptPath:'.wrangler/test-build/index.js', compatibilityDate:'2026-09-17', bindings:{ORCAROUTER_API_KEY:'test-only-key'}, durableObjects:{CHAT_GATE:{className:'ChatGate',useSQLite:true}}, outboundService:async request => {
+    if (request.url === 'https://api.orcarouter.ai/v1/models') {
+      assert.equal(request.method, 'GET');
+      assert.equal(request.headers.has('Authorization'), false);
+      return catalog();
+    }
     if (new URL(request.url).pathname === '/v1/generation') return reply(request);
     calls++;
     assert.equal(request.url,'https://api.orcarouter.ai/v1/chat/completions');
-    const payload=await request.json();lastPayload=payload;assert.equal(payload.model,'orcarouter/free');assert.equal(payload.max_tokens,512);
+    const payload=await request.json();lastPayload=payload;
+    assert.ok([glm,'orcarouter/free'].includes(payload.model));
+    assert.equal(payload.max_tokens,payload.model===glm?2048:512);
     return reply(request);
   }}));
   const send=(question='쿠폰 시스템',extra={})=>mf.dispatchFetch('https://test/chat',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'203.0.113.1',...extra},body:JSON.stringify({question})});
   return {mf,send,calls:()=>calls,payload:()=>lastPayload};
 }
+test('a verified free alias gets one generation, including when free access fails', async () => {
+  const {mf,send,calls,payload}=setup(() => Response.json({error:{metadata:{reason:'err_free_access_denied'}}},{status:429}));
+  try {
+    assert.equal((await send()).status,429);
+    assert.equal(payload().model,glm);
+    assert.equal(payload().reasoning_effort,'low');
+    assert.equal(calls(),1);
+  } finally { await mf.dispose(); }
+});
+test('if the direct price changes only the free router receives a prompt', async () => {
+  const {mf,send,calls,payload}=setup(
+    () => Response.json({usage:{cost_usd:0},choices:[{message:{content:'답변'}}]}),
+    () => Response.json({data:[{id:glm,pricing:{request:'0.01'}}]})
+  );
+  try {
+    assert.equal((await send()).status,200);
+    assert.equal(payload().model,'orcarouter/free');
+    assert.equal(payload().reasoning_effort,undefined);
+    assert.equal(calls(),1);
+  } finally { await mf.dispose(); }
+});
 test('HTTP validation, parallel reservation and duplicate response cache',async()=>{
   const {mf,send,calls}=setup(()=>Response.json({usage:{cost_usd:0},choices:[{message:{content:'<script>alert(1)</script> 문서 답변'}}]}));
   try {
