@@ -3,6 +3,7 @@ import docs from './generated/docs.json';
 import { hashDocuments } from './docs-version.mjs';
 import { publicSites, publicSite, documentsForSite, withSiteCors } from './public-sites.mjs';
 import { verifyReceipt } from './cost.mjs';
+import { verifiedModel, freeRouter } from './free-model.mjs';
 import { reserve, finish } from './policy.mjs';
 import { selectContext } from './search.mjs';
 import { validateQuestion, makePayload, providerResult } from './chat.mjs';
@@ -151,9 +152,11 @@ export class ChatGate extends DurableObject {
     }
     let result;
     try {
+      // Choose once before generation. Never send a second prompt on failure.
+      const model = await verifiedModel('glm').catch(() => freeRouter);
       const response = await fetch('https://api.orcarouter.ai/v1/chat/completions', {
-        method: 'POST', headers: {'Authorization': `Bearer ${this.env.ORCAROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-OrcaRouter-Include-Cost': 'true'},
-        body: JSON.stringify(makePayload(question, found)), signal: AbortSignal.timeout(30000)
+        method: 'POST', redirect:'manual', headers: {'Authorization': `Bearer ${this.env.ORCAROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-OrcaRouter-Include-Cost': 'true'},
+        body: JSON.stringify(makePayload(question, found, model)), signal: AbortSignal.timeout(30000)
       });
       let body = {};
       try { body = JSON.parse(await readBounded(response.body, 65536)); } catch {}
