@@ -6,7 +6,11 @@ on:
         description: 진단할 무료 경로
         type: choice
         options: [router, deepseek, glm]
-        default: router
+        default: glm
+      sample:
+        description: 짧은 연결 확인 대신 공개 문서의 쿠폰 질문으로 확인
+        type: boolean
+        default: false
       recover:
         description: 정산 금액 0 확인 후 비용 검사 중단 상태 복구
         type: boolean
@@ -21,8 +25,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - if: inputs.sample
+        run: node scripts/prepare-chat.mjs
       - run: node scripts/diagnose-chat.mjs
         env:
+          SAMPLE_CHAT: ${{ inputs.sample }}
           FREE_ROUTE: ${{ inputs.route }}
           RECOVER_CHAT: ${{ inputs.recover }}
           ORCAROUTER_API_KEY: ${{ secrets.ORCAROUTER_API_KEY }}
